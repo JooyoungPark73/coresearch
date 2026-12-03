@@ -16,10 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class BundleTests(unittest.TestCase):
-    def test_single_skill_and_routing_metadata(self):
+    def test_skills_and_routing_metadata(self):
         paths = list((ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(paths, [ROOT / "skills/coresearch/SKILL.md"])
-        metadata = paths[0].read_text().split("---", 2)[1]
+        self.assertIn(ROOT / "skills/coresearch/SKILL.md", paths)
+        for path in paths:
+            self.assertIn(f"name: {path.parent.name}\n", path.read_text())
+        metadata = (ROOT / "skills/coresearch/SKILL.md").read_text().split("---", 2)[1]
         self.assertEqual(set(re.findall(r"^(\w+):", metadata, re.M)), {"name", "description"})
         self.assertIn("name: coresearch", metadata)
         self.assertLess(len(metadata.split("description:")[1].strip()), 160)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install one skill or create an optional research brief. Python 3.10+, stdlib."""
+"""Install all bundled skills or create an optional research brief. Python 3.10+, stdlib."""
 from __future__ import annotations
 
 import argparse
@@ -37,8 +37,22 @@ def identical(left: dict[str, Path], right: dict[str, Path]) -> bool:
 
 
 def install(directory: Path, *, link: bool = False, dry_run: bool = False) -> str:
-    source = SKILL.resolve()
-    destination = directory.expanduser().resolve() / "coresearch"
+    directory = directory.expanduser().resolve()
+    skills = ROOT / "skills"
+    if directory == skills or skills in directory.parents:
+        raise ValueError("installation destination is inside the source skills")
+    return "\n".join(
+        install_skill(metadata.parent, directory, link=link, dry_run=dry_run)
+        for metadata in sorted(skills.glob("*/SKILL.md"))
+    )
+
+
+def install_skill(source: Path, directory: Path, *, link: bool = False,
+                  dry_run: bool = False) -> str:
+    destination = directory / source.name
+    if source.is_symlink():
+        raise ValueError(f"skill source is a symlink: {source}")
+    source = source.resolve()
     if destination == source or source in destination.parents:
         raise ValueError("installation destination is inside the source skill")
     files = payload(source)
@@ -90,7 +104,7 @@ def initialize(project: Path, *, question: str | None = None, dry_run: bool = Fa
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    install_parser = commands.add_parser("install", help="install the skill without changing prompts")
+    install_parser = commands.add_parser("install", help="install all bundled skills without changing prompts")
     install_parser.add_argument("--to", type=Path, required=True, help="host's skills directory")
     install_parser.add_argument("--link", action="store_true", help="link to this checkout instead of copying")
     install_parser.add_argument("--dry-run", action="store_true")

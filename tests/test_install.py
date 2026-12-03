@@ -41,6 +41,29 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(destination.resolve(), installer.SKILL)
         self.assertIn("Already linked", installer.install(self.skills, link=True))
 
+    def test_all_skills_install(self):
+        checkout = self.root / "checkout"
+        bundled = checkout / "skills"
+        for name in ("alpha", "beta"):
+            (bundled / name).mkdir(parents=True)
+            (bundled / name / "SKILL.md").write_text(f"name: {name}")
+            (bundled / name / "reference.md").write_text("reference")
+        with patch.object(installer, "ROOT", checkout):
+            for link in (False, True):
+                destination = self.root / str(link)
+                with self.subTest(link=link):
+                    preview = installer.install(destination, link=link, dry_run=True)
+                    self.assertIn("alpha", preview)
+                    self.assertIn("beta", preview)
+                    self.assertFalse(destination.exists())
+                    installer.install(destination, link=link)
+                    self.assertEqual({p.name for p in destination.iterdir()}, {"alpha", "beta"})
+                    for name in ("alpha", "beta"):
+                        self.assertEqual((destination / name).is_symlink(), link)
+                        self.assertTrue(installer.identical(
+                            installer.payload(bundled / name), installer.payload(destination / name)))
+                    self.assertEqual(installer.install(destination, link=link).count("Already"), 2)
+
     def test_foreign_destination_is_preserved(self):
         destination = self.skills / "coresearch"
         destination.mkdir(parents=True)

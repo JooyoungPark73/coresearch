@@ -1,13 +1,13 @@
 # Coresearch
 
-An Astra-led research harness: one skill, on-demand research resources, and two
+An Astra-led research harness with companion skills, on-demand research resources, and two
 small utilities. Astra frames the problem, chooses the strategy, synthesizes
 worker results, and verifies the deliverable. Native agents handle bounded work
 when that helps. Coresearch does not run a second agent framework.
 
 ## Start
 
-Use Python 3.10+; no packages or API keys are needed to install the skill.
+Use Python 3.10+; no packages or API keys are needed to install the skills.
 Run from this checkout and choose the host's skills directory:
 
 ```bash
@@ -20,7 +20,9 @@ python3 scripts/coresearch.py install --to "$HOME/.claude/skills" --link
 
 For one project, use `/path/to/project/.agents/skills` (Codex) or
 `/path/to/project/.claude/skills` (Claude Code) instead. Omit `--link` for a
-self-contained copy. The destination argument is the **skills directory**, not
+self-contained copy of each skill. Both modes install every directory under
+`skills/` containing a `SKILL.md`.
+The destination argument is the **skills directory**, not
 its `coresearch` child. Paths follow the current
 [Codex](https://developers.openai.com/codex/skills) and
 [Claude Code](https://code.claude.com/docs/en/skills) discovery interfaces.
@@ -102,7 +104,8 @@ This checks transport and a PDF signature, not scientific identity or validity.
 A linked installation follows the checkout. Review and update it through normal
 Git operations. An identical copy or identical link is a no-op; a conflicting,
 modified, or broken destination is preserved with an error. To replace a copy,
-move the existing `coresearch` directory aside for review, then install again.
+move the conflicting skill directory aside for review, then install again.
+Installation stops on a conflict; skills already installed are kept.
 Removal is ordinary removal of that installed directory or symlink. No global
 prompt or host configuration needs restoring.
 
